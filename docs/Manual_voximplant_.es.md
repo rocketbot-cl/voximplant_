@@ -8,7 +8,7 @@ Módulo para enviar SMS con Voximplant
 
 *Read this in other languages: [English](Manual_voximplant_.md), [Português](Manual_voximplant_.pr.md), [Español](Manual_voximplant_.es.md)*
   
-![banner](imgs/Banner_voximplant_.png)
+![banner](imgs/Banner_voximplant_.png o jpg)
 ## Como instalar este módulo
   
 Para instalar el módulo en Rocketbot Studio, se puede hacer de dos formas:
@@ -28,3 +28,5 @@ Envía SMS
 |Número Destino|Número de destino|56955555555|
 |Mensaje|Mensaje a enviar|Esto es una prueba|
 |Timeout opcional (segundos)|Tiempo máximo de espera de la respuesta de Voximplant, en segundos. Por defecto 60 segundos.|60|
+  
+![voximplant](example\voximplant.png)

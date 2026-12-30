@@ -63,6 +63,7 @@ if module == "voximplant":
             print(res)
         except VoximplantException as e:
             print("Error: {}".format(e.message))
+            raise
 
     except Exception as e:
         PrintException()
