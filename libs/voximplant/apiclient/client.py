@@ -7,10 +7,46 @@ import jwt
 import time
 import sys
 
+
+DEFAULT_CONNECT_TIMEOUT = 30  # segundos para establecer la conexión
+DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
+
+
+def to_seconds(value, default):
+    
+    import math
+
+    
+    if value in (None, ""):
+        return default
+    
+    try:
+        value = float(value)
+    except (ValueError):
+        raise Exception("The timeout must be a number of seconds.")
+    
+    if not math.isfinite(value) or value <= 0:
+        raise Exception("The timeout must be a positive number of seconds.")
+    return value
+
+
+def request(method, url, timeout, **kwargs):
+    
+    import requests
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect to voximplant within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"voximplant did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as e:
+        raise Exception(f"Connection error with voximplant: {e}")
+
+
 class VoximplantException(Exception):
     def __init__(self, msg):
         self.message = msg
-
+     
     def __str__(self):
         return self.message
 
@@ -49,13 +85,16 @@ class VoximplantAPI:
         params = args.copy()
         params["cmd"] = cmd
         headers={'Authorization': self.build_auth_header()}
-        result = requests.post("https://{}/platform_api".format(self.endpoint), data=params, headers=headers)
+        result = request("POST", "https://{}/platform_api".format(self.endpoint), timeout=self.timeout, data=params, headers=headers)
+        
         if result.headers.get("content-type","").split(";")[0].lower() == "application/json":
             return json.loads(result.text)
         else:
             return result.content
 
-    def __init__(self, credentials_file_path = None, endpoint = None):
+    def __init__(self, credentials_file_path = None, endpoint = None, timeout = None):
+        self.timeout = (DEFAULT_CONNECT_TIMEOUT, to_seconds(timeout, DEFAULT_READ_TIMEOUT))
+
         if credentials_file_path is None:
             credentials_file_path = os.getenv("VOXIMPLANT_CREDENTIALS")
         with open(credentials_file_path) as credentials_file:
