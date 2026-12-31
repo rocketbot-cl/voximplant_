@@ -41,6 +41,7 @@ if module == "voximplant":
     source = GetParams("source")
     destination = GetParams("destination")
     message = GetParams("message")
+    timeout = GetParams("timeout")
 
     if "+" in source:
         source = source.split('+')[1]
@@ -49,7 +50,7 @@ if module == "voximplant":
         destination = destination.split('+')[1]
 
     try:
-        api = VoximplantAPI(credentials)
+        api = VoximplantAPI(credentials, timeout=timeout)
 
         # Send the SMS with the "Test message" text from the phone number 447443332211 to the phone number 447443332212
 
@@ -62,6 +63,7 @@ if module == "voximplant":
             print(res)
         except VoximplantException as e:
             print("Error: {}".format(e.message))
+            raise
 
     except Exception as e:
         PrintException()
